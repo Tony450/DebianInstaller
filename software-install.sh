@@ -511,7 +511,7 @@ if [[ -n "$uuid" ]]; then
     sudo sed -i "s|^GRUB_CMDLINE_LINUX_DEFAULT=.*|GRUB_CMDLINE_LINUX_DEFAULT=\"quiet splash resume=${uuid}\"|" /etc/default/grub
     sudo update-grub
 else
-    echo "Error: No active swap entry found in /etc/fstab"
+    echo "Error: No active swap entry found in /etc/fstab."
 fi
 
 fi
@@ -573,6 +573,8 @@ echo -e "\n------------------------------Grub configuration---------------------
 
 sudo sed -i -e 's/#GRUB_DISABLE_OS_PROBER=false/GRUB_DISABLE_OS_PROBER=true/g' /etc/default/grub
 sudo sed -i -e 's/GRUB_TIMEOUT=5/GRUB_TIMEOUT=10/g' /etc/default/grub
+sudo sed -i 's/^GRUB_DISTRIBUTOR=.*/GRUB_DISTRIBUTOR="Debian Linux"/' /etc/default/grub
+sudo sed -i 's/OS="${GRUB_DISTRIBUTOR} GNU\/Linux"/OS="${GRUB_DISTRIBUTOR}"/' /etc/grub.d/10_linux
 
 cd $working_directory
 
@@ -599,6 +601,8 @@ sudo chmod +x install.sh
 sudo ./install.sh 1
 cd
 
+sudo update-grub
+
 fi
 
 
@@ -610,7 +614,10 @@ echo -e "\n------------------------------Wallpapers and icons-------------------
 cd $working_directory && cd Icons
 cp -r Application\ Launcher /home/$USER/Pictures
 cd ..
+mkdir -p /home/$USER/Pictures/Wallpapers/Login\ Screen/Breeze/
+cp -r -f Wallpapers/Login\ Screen/Breeze/ArchLinux_SDDM_ku7.png /home/$USER/Pictures/Wallpapers/Login\ Screen/Breeze/
 sudo cp -r -f Wallpapers/Login\ Screen/Breeze/* /usr/share/sddm/themes/breeze
+
 mkdir -p /home/$USER/Pictures/Wallpapers/Wallpaper\ 0/
 sudo cp -r -f Wallpapers/Desktop/Wallpaper\ 0/* /home/$USER/Pictures/Wallpapers/Wallpaper\ 0/
 cd
@@ -1013,10 +1020,11 @@ echo -e "\n------------------------------Nvidia drivers-------------------------
 
 if [[ $nvidia_drivers = true || $nvidia_drivers = "true" ]]; then
 
-    sudo apt-get install $no_confirmation nvidia-detect
-    sudo apt-get install $no_confirmation nvidia-driver nvidia-cuda-toolkit nvidia-cuda-dev firmware-misc-nonfree xwayland nvidia-vaapi-driver
-    sudo apt-get install $no_confirmation linux-headers-$(uname -r)
-    sudo dpkg-reconfigure nvidia-kernel-dkms
+    echo "Warning: If the nouveau kernel module is loaded, reboot after installation finishes to activate the NVIDIA driver."
+    sudo env DEBIAN_FRONTEND=noninteractive apt-get install $no_confirmation nvidia-detect
+    sudo env DEBIAN_FRONTEND=noninteractive apt-get install $no_confirmation nvidia-driver nvidia-cuda-toolkit nvidia-cuda-dev firmware-misc-nonfree xwayland nvidia-vaapi-driver
+    sudo env DEBIAN_FRONTEND=noninteractive apt-get install $no_confirmation linux-headers-$(uname -r)
+    sudo env DEBIAN_FRONTEND=noninteractive dpkg-reconfigure -f noninteractive nvidia-kernel-dkms
 
     sudo cp /etc/default/grub /etc/default/grub.bak
 
@@ -1237,11 +1245,13 @@ find . -type f -print0 | while IFS= read -r -d '' file; do
     sudo chmod a-x "/opt/scripts/perl-scripts/$filename"
 done
 
-sudo chmod +x Scripts/markdown2pdf.pl
-sudo cp -p -f Scripts/markdown2pdf.pl /opt/scripts/perl-scripts/markdown2pdf.pl
-
 cd ..
 rm -rf perl-scripts
+
+cd $working_directory
+
+sudo chmod +x Scripts/markdown2pdf.pl
+sudo cp -p -f Scripts/markdown2pdf.pl /opt/scripts/perl-scripts/markdown2pdf.pl
 
 cd
 
